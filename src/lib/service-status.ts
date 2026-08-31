@@ -64,12 +64,45 @@ export function withServiceStatusDefaults(value: Partial<ServiceStatus> | null |
   } satisfies ServiceStatus;
 }
 
+export function getEffectiveServiceStatus(
+  value: Partial<ServiceStatus> | null | undefined,
+  today = getLocalDateInputValue(),
+) {
+  const status = withServiceStatusDefaults(value);
+
+  if (!isServiceSuspensionExpired(status, today)) return status;
+
+  return {
+    ...status,
+    suspended: false,
+    customMessage: "",
+    resumeDate: "",
+    updatedAt: new Date().toISOString(),
+  } satisfies ServiceStatus;
+}
+
+export function isServiceSuspensionExpired(
+  status: Pick<ServiceStatus, "suspended" | "resumeDate">,
+  today = getLocalDateInputValue(),
+) {
+  return status.suspended && isDateInputValue(status.resumeDate) && status.resumeDate < today;
+}
+
 export function isServiceMessageMode(value: string): value is ServiceMessageMode {
   return value === "default" || value === "custom";
 }
 
 export function isDateInputValue(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function getLocalDateInputValue() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
 function appendSentence(base: string, sentence: string) {

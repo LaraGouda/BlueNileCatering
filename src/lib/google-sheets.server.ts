@@ -15,8 +15,10 @@ import {
 } from "./order-store";
 import {
   DEFAULT_SERVICE_STATUS,
+  getEffectiveServiceStatus,
   getServiceSuspensionMessage,
   isServiceMessageMode,
+  isServiceSuspensionExpired,
   withServiceStatusDefaults,
   type ServiceStatus,
 } from "./service-status";
@@ -972,7 +974,19 @@ async function loadServiceStatusWithClient(client: GoogleSheetsClient): Promise<
     return defaultStatus;
   }
 
-  return toServiceStatus(statusRow);
+  const rawStatus = toServiceStatus(statusRow);
+  const effectiveStatus = getEffectiveServiceStatus(rawStatus);
+
+  if (isServiceSuspensionExpired(rawStatus)) {
+    await updateSheetValues(
+      client.config.spreadsheetId,
+      `${SERVICE_STATUS_SHEET}!A2:E2`,
+      [toServiceStatusRow(effectiveStatus)],
+      client.accessToken,
+    );
+  }
+
+  return effectiveStatus;
 }
 
 async function ensureServiceStatusSheet(client: GoogleSheetsClient) {

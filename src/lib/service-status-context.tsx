@@ -15,8 +15,8 @@ import { loadServiceStatusFromSettings } from "@/lib/service-status.functions";
 import {
   DEFAULT_SERVICE_STATUS,
   SERVICE_STATUS_STORAGE_KEY,
+  getEffectiveServiceStatus,
   getServiceSuspensionMessage,
-  withServiceStatusDefaults,
   type ServiceStatus,
 } from "@/lib/service-status";
 import { ServiceStatusContext, type ServiceStatusContextValue } from "@/lib/service-status-store";
@@ -30,7 +30,7 @@ export function ServiceStatusProvider({ children }: { children: ReactNode }) {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const applyStatus = useCallback((nextStatus: ServiceStatus) => {
-    const normalizedStatus = withServiceStatusDefaults(nextStatus);
+    const normalizedStatus = getEffectiveServiceStatus(nextStatus);
     setStatus(normalizedStatus);
     writeStoredServiceStatus(normalizedStatus);
   }, []);
@@ -49,13 +49,13 @@ export function ServiceStatusProvider({ children }: { children: ReactNode }) {
       }
 
       const storedStatus = readStoredServiceStatus();
-      setStatus(storedStatus ?? result.status);
+      applyStatus(storedStatus ?? result.status);
       setSource("local");
       setFallbackReason(result.reason);
     } catch (error) {
       console.error("Service status load failed:", error);
       const storedStatus = readStoredServiceStatus();
-      setStatus(storedStatus ?? DEFAULT_SERVICE_STATUS);
+      applyStatus(storedStatus ?? DEFAULT_SERVICE_STATUS);
       setSource("local");
       setFallbackReason("Could not load service status from Google Sheets.");
     } finally {
@@ -65,9 +65,9 @@ export function ServiceStatusProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const storedStatus = readStoredServiceStatus();
-    if (storedStatus) setStatus(storedStatus);
+    if (storedStatus) applyStatus(storedStatus);
     refreshServiceStatus();
-  }, [refreshServiceStatus]);
+  }, [applyStatus, refreshServiceStatus]);
 
   const value = useMemo<ServiceStatusContextValue>(
     () => ({
@@ -115,7 +115,7 @@ function readStoredServiceStatus() {
   try {
     const raw = window.localStorage.getItem(SERVICE_STATUS_STORAGE_KEY);
     if (!raw) return null;
-    return withServiceStatusDefaults(JSON.parse(raw) as Partial<ServiceStatus>);
+    return getEffectiveServiceStatus(JSON.parse(raw) as Partial<ServiceStatus>);
   } catch {
     return null;
   }

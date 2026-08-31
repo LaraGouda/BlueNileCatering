@@ -5,7 +5,7 @@ import {
   loadServiceStatusFromGoogleSheets,
   updateServiceStatusInGoogleSheets,
 } from "./google-sheets.server";
-import { isDateInputValue, type ServiceStatus } from "./service-status";
+import { getEffectiveServiceStatus, isDateInputValue, type ServiceStatus } from "./service-status";
 
 const serviceStatusSchema: z.ZodType<ServiceStatus> = z.object({
   suspended: z.boolean(),
@@ -24,5 +24,5 @@ export const loadServiceStatusFromSettings = createServerFn({ method: "GET" }).h
 export const updateServiceStatusSettings = createServerFn({ method: "POST" })
   .validator((data: unknown) => serviceStatusSchema.parse(data))
   .handler(async ({ data }) => {
-    return updateServiceStatusInGoogleSheets(data);
+    return updateServiceStatusInGoogleSheets(getEffectiveServiceStatus(data));
   });
