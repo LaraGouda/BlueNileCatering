@@ -1,4 +1,4 @@
-import { Minus, Plus, Trash2, TriangleAlert, CreditCard } from "lucide-react";
+import { Minus, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,12 +132,6 @@ export function CartSheet() {
 
               <Button asChild className="mt-2 w-full" onClick={() => setOpen(false)}>
                 <a href="#order">Continue to Order Request</a>
-              </Button>
-
-              {/* Placeholder — real payment processing is NOT connected yet */}
-              <Button variant="outline" className="w-full" disabled>
-                <CreditCard className="h-4 w-4" />
-                Payment — Not connected yet
               </Button>
             </div>
           </SheetFooter>
