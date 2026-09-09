@@ -21,7 +21,7 @@ import { useCart } from "@/lib/cart-context";
 import logoUrl from "@/assets/logo.png?url";
 
 const CATERING_EMAIL = "evette@bluenilecatering.net";
-const WEBSITE_EMAILS = ["lara@bluenilecatering.net", "laragoudaw@gmail.com"];
+const WEBSITE_EMAILS = ["laragoudaw@gmail.com"];
 const NAV_ITEM_CLASS =
   "text-sm font-medium text-foreground/80 transition-colors hover:text-primary";
 
