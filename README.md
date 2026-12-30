@@ -4,7 +4,7 @@ A custom catering website for Blue Nile Mediterranean Grill, made to help custom
 
 This project is meant to feel warm, simple, and useful. Customers can look through trays, desserts, drinks, add-ons, delivery details, and payment authorization without needing to call back and forth for every little detail. The cook gets the order details in a dashboard, and customers can come back to check their orders.
 
-Built with care by Lara Gouda for Blue Nile. :)
+Built with care by Lara Gouda for Blue Nile.
 
 ## What It Does
 

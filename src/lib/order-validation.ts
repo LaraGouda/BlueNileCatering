@@ -68,7 +68,7 @@ const emailSchema = z.preprocess(
 
 const moneySchema = z.number().finite().nonnegative().max(100_000);
 
-export const dashboardOrderSchema: z.ZodType<DashboardOrder, z.ZodTypeDef, unknown> = z.object({
+export const dashboardOrderSchema: z.ZodType<DashboardOrder, unknown> = z.object({
   id: requiredSingleLineString(64).pipe(z.string().regex(/^BN-[A-Z0-9-]+$/)),
   submittedAt: requiredSingleLineString(40),
   status: orderStatusSchema,
